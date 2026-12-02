@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeatSure | Event Booking</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    color: #20243a;
+}
+
+header {
+    background: linear-gradient(120deg, #35227c, #7655d9);
+    color: white;
+    padding: 24px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo { font-size: 27px; font-weight: bold; }
+header p { margin-top: 5px; color: #e5ddff; }
+
+main { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+
+.hero {
+    background: linear-gradient(120deg, #30206f, #7958dc);
+    color: white;
+    padding: 45px 35px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.hero h1 { font-size: 34px; margin-bottom: 12px; }
+.hero p { color: #e9e2ff; line-height: 1.6; }
+
+.panel, .event-card {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px #2222220d;
+    margin-bottom: 22px;
+}
+
+h2 { margin-bottom: 18px; color: #342477; }
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 14px;
+    border: 1px solid #d9d9e5;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+button {
+    background: #6849ca;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 17px;
+    cursor: pointer;
+    margin: 5px 5px 5px 0;
+    font-weight: bold;
+}
+
+button:hover { background: #4930a0; }
+button.secondary { background: #e9e4fb; color: #4930a0; }
+button.danger { background: #d94b62; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.event-card { border-top: 4px solid #7655d9; }
+.event-card h3 { color: #342477; margin-bottom: 12px; }
+.event-card p { margin: 9px 0; color: #626477; }
+
+.status { font-size: 13px; color: #16834b; font-weight: bold; }
+#message { margin: 15px 0; font-weight: bold; }
+.hidden { display: none; }
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="logo">🎟️ SeatSure</div>
+        <p>Your seat. Your event. Your experience.</p>
+    </div>
+    <div id="account">Not logged in</div>
+</header>
+
+<main>
+
+<section class="hero">
+    <h1>Discover Events. Reserve Your Seat.</h1>
+    <p>Explore exciting events, check seat availability and book your place securely with SeatSure.</p>
+</section>
+
+<div id="message"></div>
+
+<section class="panel" id="authPanel">
+    <h2>Welcome to SeatSure</h2>
+
+    <h3>Create an account</h3>
+    <input id="regName" placeholder="Your name">
+    <input id="regEmail" type="email" placeholder="Email address">
+    <input id="regPassword" type="password" placeholder="Password">
+    <button onclick="registerUser()">Register</button>
+
+    <hr style="margin:22px 0;border:0;border-top:1px solid #eee">
+
+    <h3>Login</h3>
+    <input id="loginEmail" type="email" placeholder="Email address">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+</section>
+
+<section class="panel hidden" id="organiserPanel">
+    <h2>Organiser Dashboard</h2>
+    <p>Create and publish a new event.</p>
+
+    <input id="eventTitle" placeholder="Event title">
+    <textarea id="eventDescription" placeholder="Event description"></textarea>
+    <input id="eventVenue" placeholder="Venue">
+    <label>Event date and time</label>
+    <input id="eventDate" type="datetime-local">
+    <input id="eventCapacity" type="number" min="1" placeholder="Total seats">
+
+    <button onclick="createNewEvent()">Create Event</button>
+</section>
+
+<section>
+    <h2>Explore Events</h2>
+    <div class="grid" id="events">
+        <p>Loading events...</p>
+    </div>
+</section>
+
+<section class="panel hidden" id="bookingPanel">
+    <h2>My Bookings</h2>
+    <div id="bookings">Login to view your bookings.</div>
+</section>
+
+</main>
+
+<footer>
+    © 2026 SeatSure | Limited-Capacity Event Booking System
+</footer>
+
+<script>
+const API = "http://127.0.0.1:8000";
+let token = "";
+let currentRole = "";
+
+function showMessage(message, error = false) {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.style.color = error ? "#d12f48" : "#16834b";
+}
+
+async function api(path, method = "GET", data = null) {
+    const headers = {};
+    if (token) headers.Authorization = "Bearer " + token;
+    if (data) headers["Content-Type"] = "application/json";
+
+    const options = { method, headers };
+    if (data) options.body = JSON.stringify(data);
+
+    const response = await fetch(API + path, options);
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(result.detail || "Request failed");
+    }
+
+    return result;
+}
+
+async function registerUser() {
+    try {
+        const result = await api("/auth/register", "POST", {
+            name: document.getElementById("regName").value,
+            email: document.getElementById("regEmail").value,
+            password: document.getElementById("regPassword").value
+        });
+
+        showMessage("Registration successful! Please log in.");
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+async function loginUser() {
+    try {
+        const result = await api("/auth/login", "POST", {
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPassword").value
+        });
+
+        token = result.access_token;
+
+        const user = await api("/auth/me");
+        currentRole = user.role;
+
+        document.getElementById("account").textContent =
+            "Logged in: " + user.name + " (" + user.role + ")";
+
+        document.getElementById("authPanel").classList.add("hidden");
+        document.getElementById("bookingPanel").classList.remove("hidden");
+
+        if (currentRole === "organiser") {
+            document.getElementById("organiserPanel").classList.remove("hidden");
+        }
+
+        showMessage("Welcome, " + user.name + "!");
+        await loadEvents();
+        await loadBookings();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+async function loadEvents() {
+    const container = document.getElementById("events");
+
+    try {
+        const events = await api("/events/");
+        container.innerHTML = "";
+
+        if (events.length === 0) {
+            container.textContent = "No events available.";
+            return;
+        }
+
+        events.forEach(event => {
+            const card = document.createElement("div");
+            card.className = "event-card";
+
+            const title = document.createElement("h3");
+            title.textContent = event.title;
+
+            const description = document.createElement("p");
+            description.textContent = event.description;
+
+            const venue = document.createElement("p");
+            venue.textContent = "📍 " + event.venue;
+
+            const date = document.createElement("p");
+            date.textContent = "📅 " + new Date(event.event_date).toLocaleString();
+
+            const seats = document.createElement("p");
+            seats.textContent = "💺 Available seats: " + event.available_seats;
+
+            card.append(title, description, venue, date, seats);
+
+            if (token && currentRole === "user") {
+                const button = document.createElement("button");
+                button.textContent = "Book 1 Seat";
+                button.disabled = event.available_seats < 1;
+                button.onclick = () => bookSeat(event.id);
+                card.appendChild(button);
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+async function createNewEvent() {
+    try {
+        const date = document.getElementById("eventDate").value;
+
+        await api("/events/", "POST", {
+            title: document.getElementById("eventTitle").value,
+            description: document.getElementById("eventDescription").value,
+            venue: document.getElementById("eventVenue").value,
+            event_date: new Date(date).toISOString(),
+            capacity: Number(document.getElementById("eventCapacity").value)
+        });
+
+        showMessage("Event created successfully!");
+        await loadEvents();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+async function bookSeat(eventId) {
+    try {
+        const hold = await api("/holds/", "POST", {
+            event_id: eventId,
+            seats: 1
+        });
+
+        showMessage("Seat held successfully. Confirming booking...");
+
+        const booking = await api(
+            "/bookings/confirm/" + hold.id,
+            "POST",
+            {
+                idempotency_key: "seatsure-" + crypto.randomUUID()
+            }
+        );
+
+        showMessage("Booking confirmed! Booking ID: " + booking.id);
+        await loadEvents();
+        await loadBookings();
+
+    } catch (error) {
+        showMessage(error.message, true);
+        await loadEvents();
+    }
+}
+
+async function loadBookings() {
+    if (!token) return;
+
+    try {
+        const bookings = await api("/bookings/");
+        const container = document.getElementById("bookings");
+        container.innerHTML = "";
+
+        if (bookings.length === 0) {
+            container.textContent = "You have no bookings yet.";
+            return;
+        }
+
+        bookings.forEach(booking => {
+            const item = document.createElement("div");
+            item.className = "event-card";
+
+            const title = document.createElement("h3");
+            title.textContent = "Booking #" + booking.id;
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Event ID: " + booking.event_id +
+                " | Seats: " + booking.seats +
+                " | Status: " + booking.status;
+
+            item.append(title, details);
+
+            if (booking.status === "confirmed") {
+                const button = document.createElement("button");
+                button.className = "danger";
+                button.textContent = "Cancel Booking";
+                button.onclick = () => cancelBooking(booking.id);
+                item.appendChild(button);
+            }
+
+            container.appendChild(item);
+        });
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+async function cancelBooking(bookingId) {
+    if (!confirm("Are you sure you want to cancel this booking?")) return;
+
+    try {
+        await api("/bookings/" + bookingId, "DELETE");
+        showMessage("Booking cancelled successfully.");
+        await loadBookings();
+        await loadEvents();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+loadEvents();
+</script>
+
+</body>
+</html>

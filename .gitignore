@@ -1,0 +1,18 @@
+
+# Python virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+
+# IDE settings
+.vscode/
+
+# Test and coverage files
+.coverage
+htmlcov/
