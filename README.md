@@ -31,6 +31,8 @@ The system uses database row locking to prevent overselling when multiple custom
 
 ## Project Structure
 
+## Project Structure
+
 ```text
 SeatSure/
 ├── app/
@@ -44,13 +46,17 @@ SeatSure/
 │   ├── events.py
 │   ├── holds.py
 │   └── bookings.py
+├── frontend/
+│   └── index.html
 ├── tests/
 │   └── test_api.py
-├── .env
+├── concurrency_test.py
 ├── .gitignore
 ├── requirements.txt
-└── README.md
+├── README.md
+└── PROMPTS.md
 ```
+
 
 ## Setup Instructions
 
