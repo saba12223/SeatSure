@@ -1,78 +1,103 @@
-
 # AI Assistance and Prompt Documentation – SeatSure
 
-AI tools were used as development assistants during the implementation of SeatSure. The developer reviewed, tested, and integrated the generated suggestions.
+## Introduction
 
-## 1. Project Planning
+AI tools were used as development assistants during the planning, implementation, debugging, and testing of SeatSure – Limited-Capacity Event Booking System.
 
-**Prompt:**  
+AI-generated suggestions were reviewed, modified where necessary, and integrated by the developer. The final implementation was tested using the application, API documentation, and available automated tests.
+
+## 1. Project Planning and Architecture
+
+**Prompt:**
+
 Help design a limited-capacity event booking system with user authentication, organiser event management, temporary seat reservations, booking confirmation, cancellation, and protection against overselling.
 
-**Usage:**  
-Used to plan the backend architecture, API modules, database entities, and booking workflow.
+**Usage:**
+
+Used as guidance for planning the application architecture, backend modules, database entities, API endpoints, and booking workflow.
 
 ## 2. Backend Development
 
-**Prompt:**  
-Help implement a FastAPI backend using PostgreSQL and SQLAlchemy for user registration, JWT authentication, event creation, seat holds, and booking management.
+**Prompt:**
 
-**Usage:**  
-Assisted with backend structure, API routes, request validation, and database models.
+Help implement a FastAPI backend using PostgreSQL and SQLAlchemy for user registration, JWT authentication, event creation, temporary seat holds, and booking management.
 
-## 3. Seat Reservation and Concurrency
+**Usage:**
 
-**Prompt:**  
-Explain how database row locking and transactions can prevent two customers from reserving the same remaining seats.
+Assisted with understanding backend structure, API route implementation, request validation, database models, and integration between application modules.
 
-**Usage:**  
-Assisted with implementing row-level locking, availability checks, and seat allocation.
+## 3. Seat Reservation and Concurrency Control
 
-## 4. Hold Expiry
+**Prompt:**
 
-**Prompt:**  
-Implement temporary seat holds with a two-minute expiry and automatically release seats when holds expire.
+Explain how database transactions and row-level locking can prevent multiple customers from reserving the same remaining seats in a limited-capacity event booking system.
 
-**Usage:**  
-Assisted with expiry checks and returning released seats to event availability.
+**Usage:**
 
-## 5. Booking Confirmation
+Used to understand database locking, transaction handling, seat availability checks, and concurrent reservation scenarios.
 
-**Prompt:**  
-Implement idempotent booking confirmation so repeated requests with the same idempotency key do not create duplicate bookings.
+## 4. Temporary Hold Expiry
 
-**Usage:**  
-Assisted with booking confirmation and duplicate-request handling.
+**Prompt:**
 
-## 6. Security and Ownership
+Help implement temporary seat reservations with a two-minute expiry and release the reserved seats when the hold expires.
 
-**Prompt:**  
-Implement role-based access control and ensure users can only view or cancel their own bookings and holds.
+**Usage:**
 
-**Usage:**  
-Assisted with organiser permissions, JWT authentication, and ownership validation.
+Assisted with designing hold expiration checks and restoring seat availability after expired reservations.
+
+## 5. Idempotent Booking Confirmation
+
+**Prompt:**
+
+Explain and implement idempotent booking confirmation so repeated requests using the same idempotency key do not create duplicate bookings.
+
+**Usage:**
+
+Used as guidance for handling repeated booking confirmation requests and preventing duplicate booking records.
+
+## 6. Security and Booking Ownership
+
+**Prompt:**
+
+Help implement JWT authentication, role-based access control, and ownership validation so users can access and manage only their own bookings.
+
+**Usage:**
+
+Assisted with authentication logic, organiser permissions, and booking ownership validation.
 
 ## 7. Testing and Debugging
 
-**Prompt:**  
-Help troubleshoot PostgreSQL connection issues, API errors, missing Python packages, and automated test failures.
+**Prompt:**
 
-**Usage:**  
-AI suggestions were tested and corrected based on actual terminal output and API responses.
+Help troubleshoot PostgreSQL connection errors, FastAPI issues, missing Python dependencies, and automated test failures.
 
-## 8. Validation
+**Usage:**
 
-**Prompt:**  
-Suggest test cases for event booking, seat expiry, booking cancellation, idempotency, ownership restrictions, and simultaneous seat reservation.
+AI suggestions were reviewed against actual terminal output, application behavior, and API responses to identify and correct development issues.
 
-**Usage:**  
-Used to plan manual API tests and automated endpoint tests.
+## 8. Test Case Planning and Validation
 
-## Developer Verification
+**Prompt:**
 
-All implemented features were tested through the running application and Swagger API documentation.
+Suggest test cases for event creation, seat reservations, hold expiry, booking confirmation, cancellation, idempotency, ownership restrictions, and simultaneous booking requests.
 
-The concurrency test used two simultaneous requests for one available seat. One request succeeded with HTTP 200, while the other was rejected with HTTP 409.
+**Usage:**
 
-Three automated API tests passed using pytest.
+Used to plan manual API validation and automated endpoint testing.
 
-AI-generated suggestions were reviewed, modified where necessary, and tested before integration.
+## Developer Verification and Responsibility
+
+The developer reviewed and integrated AI-assisted suggestions and performed application testing.
+
+The following validation results were recorded:
+
+- User registration and authentication tested.
+- Event creation and browsing tested.
+- Seat booking and cancellation tested.
+- Booking confirmation and booking history tested.
+- Three automated API smoke tests passed using Pytest.
+- A concurrency test scenario was documented in which two simultaneous requests attempted to reserve one available seat. One request succeeded with HTTP 200, while the other was rejected with HTTP 409.
+
+AI tools served only as development assistants. The developer was responsible for reviewing, modifying, integrating, and validating the project implementation.
+
